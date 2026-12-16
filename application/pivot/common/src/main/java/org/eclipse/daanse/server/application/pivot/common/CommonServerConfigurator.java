@@ -18,6 +18,7 @@ import java.util.Dictionary;
 import java.util.Hashtable;
 import java.util.Optional;
 
+import org.eclipse.daanse.rolap.mapping.model.provider.Constants;
 import org.osgi.service.cm.Configuration;
 import org.osgi.service.cm.ConfigurationAdmin;
 import org.osgi.service.cm.annotations.RequireConfigurationAdmin;
@@ -80,16 +81,16 @@ public class CommonServerConfigurator {
 
     private void initMappingProvider() throws IOException {
         confMappingProvider = ca.getFactoryConfiguration(
-                org.eclipse.daanse.rolap.mapping.model.provider.Constants.PID_EMF_MAPPING_PROVIDER,
+                Constants.PID_EMF_MAPPING_PROVIDER,
                 ServerConstants.CONFIG_IDENT, "?");
 
         Dictionary<String, Object> props = new Hashtable<>();
         props.put(ServerConstants.PROP_IDENT, ServerConstants.IDENT_MAPPING);
-        props.put(org.eclipse.daanse.rolap.mapping.model.provider.Constants.RESOURCE_URL,
+        props.put(Constants.RESOURCE_URL,
                 Env.get(ServerConstants.ENV_CATALOG_RESOURCE, ServerConstants.DEFAULT_CATALOG_RESOURCE));
         Env.get(ServerConstants.ENV_CATALOG_ADDITIONAL_GLOBS)
                 .ifPresent(globs -> props.put(
-                        org.eclipse.daanse.rolap.mapping.model.provider.Constants.ADDITIONAL_RESOURCE_GLOBS,
+                        Constants.ADDITIONAL_RESOURCE_GLOBS,
                         Env.splitList(globs)));
 
         confMappingProvider.update(props);

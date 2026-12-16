@@ -15,6 +15,7 @@ package org.eclipse.daanse.server.application.probe;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.nio.file.StandardWatchEventKinds;
 import java.nio.file.WatchEvent.Kind;
 import java.util.Dictionary;
 import java.util.Hashtable;
@@ -78,11 +79,11 @@ public class CheckSuiteXmiFileListener implements FileSystemWatcherListener {
     public void handlePathEvent(Path path, Kind<Path> kind) {
         logger.info("Handling check suite path event for: {} with kind: {}", path, kind);
 
-        if (java.nio.file.StandardWatchEventKinds.ENTRY_DELETE.equals(kind)) {
+        if (StandardWatchEventKinds.ENTRY_DELETE.equals(kind)) {
             removeCheckSuiteConfig(path);
-        } else if (java.nio.file.StandardWatchEventKinds.ENTRY_CREATE.equals(kind)) {
+        } else if (StandardWatchEventKinds.ENTRY_CREATE.equals(kind)) {
             addCheckSuiteConfig(path);
-        } else if (java.nio.file.StandardWatchEventKinds.ENTRY_MODIFY.equals(kind)) {
+        } else if (StandardWatchEventKinds.ENTRY_MODIFY.equals(kind)) {
             removeCheckSuiteConfig(path);
             addCheckSuiteConfig(path);
         }
