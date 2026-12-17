@@ -112,7 +112,9 @@ public class ProbeFileListener implements FileSystemWatcherListener {
 
         try {
             Configuration c = catalogFolderConfigsCSV.remove(path);
-            c.delete();
+            if (c != null) {
+                c.delete();
+            }
         } catch (IOException e) {
             logger.error("Failed to delete CSV configuration for path: {}", path, e);
         }
@@ -235,8 +237,14 @@ public class ProbeFileListener implements FileSystemWatcherListener {
 
     }
 
+    /** The importer of the folder's CSV files, for a folder that has a data folder; the others bring no data. */
     private void createCsvDatabaseImporter(Path path, String matcherKey) throws IOException {
-        String pathStringData = path.resolve("data").toString();
+        Path data = path.resolve("data");
+        if (!Files.isDirectory(data)) {
+            logger.debug("No data folder in {}, no CSV importer", path);
+            return;
+        }
+        String pathStringData = data.toString();
         Configuration configCsv = ca.getFactoryConfiguration(PID_CSV_DATA_IMPORTER, UUID.randomUUID().toString(), "?");
 
         Dictionary<String, Object> propsCSV = new Hashtable<>();
@@ -254,7 +262,9 @@ public class ProbeFileListener implements FileSystemWatcherListener {
         // The DataSource keeps the owning connection and hands out duplicates,
         // which makes one in-memory database reachable from importer and pool alike.
         props.put(DATASOURCE_PROPERTY_DATABASENAME, ":memory:");
-        props.put(DATASOURCE_PROPERTY_SETTINGS, new String[] { "threads=4" });
+        // DuckDB starts its worker and I/O threads per database, the I/O threads 64 by default; a demo folder
+        // holds a few rows, and a hundred folders must not cost thousands of threads
+        props.put(DATASOURCE_PROPERTY_SETTINGS, new String[] { "threads=2", "async_threads=1" });
         props.put(KEY_FILE_CONTEXT_MATCHER, matcherKey);
         config.update(props);
 

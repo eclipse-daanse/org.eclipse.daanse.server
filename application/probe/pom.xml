@@ -40,6 +40,13 @@
             <scope>test</scope>
           </scopes>
         </configuration>
+        <executions>
+          <!-- resolve at package, ahead of the export, so the exported jar carries the resolved run bundles -->
+          <execution>
+            <id>resolve-test</id>
+            <phase>package</phase>
+          </execution>
+        </executions>
       </plugin>
       <plugin>
         <groupId>biz.aQute.bnd</groupId>
@@ -92,6 +99,13 @@
 
   <dependencies>
     <!-- The database the probe runs on, in memory and reading its CSVs itself. -->
+    <!-- rolap.core caches through caffeine; the export copies only what the pom names -->
+    <dependency>
+      <groupId>com.github.ben-manes.caffeine</groupId>
+      <artifactId>caffeine</artifactId>
+      <version>3.1.2</version>
+      <scope>runtime</scope>
+    </dependency>
     <dependency>
       <groupId>org.eclipse.daanse</groupId>
       <artifactId>org.eclipse.daanse.sql.dialect.db.duckdb</artifactId>
